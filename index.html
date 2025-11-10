@@ -1,0 +1,374 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>Tabulator — Dark Theme con variables</title>
+  <link rel="stylesheet" href="https://unpkg.com/tabulator-tables@5.6.0/dist/css/tabulator.min.css" />
+  <script src="https://unpkg.com/tabulator-tables@5.6.0/dist/js/tabulator.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+<style>
+  /* ===============================
+     🎨 Paleta (6 colores base)
+     =============================== */
+  :root{
+    --c-primary: #004e8c;      /* azul corporativo */
+    --c-bg: #121212;           /* fondo general dark */
+    --c-row-a: #2b2b2b;        /* zebra impar */
+    --c-row-b: #212121;        /* zebra par */
+    --c-text: #bbbbbb;         /* texto */
+    --c-text-hover: #ffffff;   /* texto hover/foco */
+
+    /* Derivadas (no cuentan como colores nuevos) */
+    --c-primary-12a: rgba(0, 78, 140, 0.12);
+    --c-primary-24a: rgba(0, 78, 140, 0.24);
+    --c-primary-60a: rgba(0, 78, 140, 0.60);
+  }
+
+  /* ===============================
+     ⚙️ Base y layout
+     =============================== */
+  html, body { height: 100%; }
+  body{
+    margin: 0; padding: 20px;
+    font-family: Arial, sans-serif;
+    background: var(--c-bg);
+    color: var(--c-text);
+  }
+  h1{ margin-top: 0; color: var(--c-text); }
+
+  #test-table{
+    width: 100%;
+    margin-bottom: 20px;
+    max-height: calc(20 * 28px);
+    overflow-y: auto;
+  }
+
+  /* ===============================
+     🧼 Reset de bordes/sombras
+     =============================== */
+  .tabulator,
+  .tabulator .tabulator-header,
+  .tabulator .tabulator-header .tabulator-col,
+  .tabulator .tabulator-tableholder,
+  .tabulator .tabulator-table,
+  .tabulator .tabulator-row,
+  .tabulator .tabulator-cell{
+    border: none !important;
+    box-shadow: none !important;
+  }
+
+  /* ===============================
+     🎨 Theme
+     =============================== */
+  .tabulator{
+    background: var(--c-bg);
+    color: var(--c-text);
+    transition: color 100ms ease, background-color 100ms ease !important;
+  }
+
+  /* Header */
+  .tabulator .tabulator-header{
+    background: var(--c-primary) !important;
+    color: var(--c-text) !important;
+    transition: color 100ms ease, background-color 100ms ease !important;
+  }
+  .tabulator .tabulator-col{
+    background: transparent !important;
+    color: var(--c-text) !important;
+  }
+  .tabulator .tabulator-col:hover{
+    background: rgba(255,255,255,0.1) !important;
+    color: var(--c-text-hover) !important;
+  }
+  .tabulator .tabulator-col.tabulator-sortable[aria-sort="asc"] .tabulator-arrow,
+  .tabulator .tabulator-col.tabulator-sortable[aria-sort="desc"] .tabulator-arrow{
+    border-bottom-color: var(--c-primary);
+  }
+
+  /* Filas zebra */
+  .tabulator .tabulator-row:nth-child(odd){  background: var(--c-row-a); color: var(--c-text); }
+  .tabulator .tabulator-row:nth-child(even){ background: var(--c-row-b); color: var(--c-text); }
+
+/* Estado base: transición lenta (para salir) */
+.tabulator .tabulator-row:not(.tabulator-selected):not(:focus-within){
+  transition: background-color 500ms ease-in-out, color 500ms ease-in-out !important;
+}
+
+/* Hover: transición rápida (para entrar) */
+.tabulator .tabulator-row:not(.tabulator-selected):not(:focus-within):hover{
+  background: var(--c-primary) !important;
+  color: var(--c-text-hover);
+  transition: background-color 150ms ease-out, color 150ms ease-out !important;
+}
+
+  /* Selección */
+  .tabulator .tabulator-row.tabulator-selected{
+    background: var(--c-primary);
+    color: var(--c-text-hover);
+  }
+
+  /* Focus visible (anillo azul) */
+  .tabulator .tabulator-row[tabindex]:focus,
+  .tabulator .tabulator-row:focus-within{
+    position: relative;
+    z-index: 2;
+    outline: none;
+  }
+  .tabulator .tabulator-row[tabindex]:focus::after,
+  .tabulator .tabulator-row:focus-within::after{
+    content: "";
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    border: 1px solid var(--c-primary) !important;
+    border-radius: 2px;
+    transition: box-shadow border-color 100ms ease, box-shadow 100ms ease;
+    box-shadow: none;
+  }
+
+  /* ===============================
+     🔢 Paginación y select Page Size (flat)
+     =============================== */
+  .tabulator-footer{
+    background: var(--c-bg) !important;
+    color: var(--c-text) !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+  .tabulator-paginator{ background: transparent !important; }
+
+  /* Botones y select base */
+  .tabulator-page,
+  .tabulator-page-size,
+  .tabulator-footer select{
+    background: transparent !important;
+    color: var(--c-text) !important;
+    border: none !important;
+    box-shadow: none !important;
+    cursor: pointer;
+    transition: color 100ms ease, background-color 100ms ease, transform 100ms ease;
+    border-radius: 2px !important;
+  }
+
+  /* Borde del select (cerrado) */
+  .tabulator-page-size{
+    border: 1px solid #121212 !important;
+    background: var(--c-bg) !important;
+  }
+
+  /* Mantener el borde oscuro al abrir (simulación cross-browser) */
+  .tabulator-page-size:focus{
+    border-color: #121212 !important;
+    outline: 1px solid #121212 !important;
+    outline-offset: 0;
+    box-shadow: 0 0 0 1px #121212 !important;
+  }
+
+  /* Hover */
+  .tabulator-page:hover,
+  .tabulator-footer select:hover{
+    background: var(--c-primary-60a) !important;
+    color: var(--c-text-hover) !important;
+  }
+  .tabulator-page-size:hover{
+    background: transparent !important;
+    color: var(--c-text-hover) !important;
+  }
+
+  /* Activo */
+  .tabulator-page.active{
+    background: var(--c-primary-60a) !important;
+    color: var(--c-text-hover) !important;
+  }
+
+  /* Disabled */
+  .tabulator-page[disabled]{ pointer-events: none !important; }
+
+  /* ===============================
+     | | Separadores verticales
+     =============================== */
+  .tabulator .tabulator-header .tabulator-col{
+    border-right: 1px solid #242424 !important;
+  }
+  .tabulator .tabulator-header .tabulator-col:last-child{
+    border-right: none !important;
+  }
+  .tabulator .tabulator-row .tabulator-cell{
+    border-right: 1px solid #242424 !important;
+  }
+  .tabulator .tabulator-row .tabulator-cell:last-child{
+    border-right: none !important;
+  }
+
+  /* Opcional: coherencia visual del menú interno de opciones */
+  .tabulator-page-size option{
+    background: var(--c-bg) !important;
+    color: var(--c-text) !important;
+	border: none;
+  }
+  .tabulator-page-size option:hover{
+    background: var(--c-primary-60a) !important;
+    color: var(--c-text-hover) !important;
+	border: none;
+  }
+  .tabulator-cell .lucide-diamond-plus:hover {
+    color: #4CAF50 !important;
+	}
+
+	.tabulator-cell .lucide-list-check:hover {
+		color: #2196F3 !important;
+	}
+
+	.tabulator-cell .lucide-user-round-pen:hover {
+		color: #FFC107 !important;
+	}
+
+	.tabulator-cell .lucide-x-circle:hover {
+		color: #ff6b6b !important;
+	}
+
+	/* ===============================
+     🎯 Personalización del scrollbar
+     =============================== */
+	#test-table::-webkit-scrollbar {
+		width: 12px;
+	}
+
+	#test-table::-webkit-scrollbar-track {
+		background: #212121;
+		border-radius: 6px;
+	}
+
+	#test-table::-webkit-scrollbar-thumb {
+		background: #2b2b2b;
+		border-radius: 6px;
+		border: 2px solid #212121;
+	}
+
+	#test-table::-webkit-scrollbar-thumb:hover {
+		background: #363636;
+	}
+
+	/* Ocultar botones de arriba y abajo */
+	#test-table::-webkit-scrollbar-button {
+		display: none;
+	}
+
+	/* Para Firefox */
+	#test-table {
+		scrollbar-width: thin;
+		scrollbar-color: #2b2b2b #212121;
+	}
+  /* Cuando se presiona un ícono, toma el color de foco */
+  /* Íconos Lucide dentro de la columna Acciones */
+  .tabulator-cell [data-lucide]{
+    transition: color 150ms ease;
+  }
+
+  /* Al presionar (mousedown) → usa var(--c-text-hover) */
+  .tabulator-cell [data-lucide]:active{
+    color: var(--c-text-hover) !important;
+  }
+
+</style>
+
+</head>
+<body>
+  <h1>Tabulator — Dark Theme KPMG</h1>
+  <div id="test-table"></div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const testData = [];
+		for (let i = 1; i <= 30; i++) {
+			testData.push({
+				id: i,
+				name: "User " + i,
+				age: Math.floor(Math.random() * 40) + 20,
+				gender: i % 2 === 0 ? "Male" : "Female",
+				// Agregar el icono de cancelar centrado
+				actions: `
+					<div style="display: flex; justify-content: center; align-items: center; height: 100%; gap: 8px;">
+						<i data-lucide="diamond-plus" style="color: #bbbbbb; cursor: pointer; width: 18px; height: 18px; transition: color 0.2s ease;"></i>
+						<i data-lucide="list-check" style="color: #bbbbbb; cursor: pointer; width: 18px; height: 18px; transition: color 0.2s ease;"></i>
+						<i data-lucide="user-round-pen" style="color: #bbbbbb; cursor: pointer; width: 18px; height: 18px; transition: color 0.2s ease;"></i>
+						<i data-lucide="x-circle" style="color: #bbbbbb; cursor: pointer; width: 18px; height: 18px; transition: color 0.2s ease;"></i>
+					</div>
+				`
+			});
+		}
+
+      const columns = [
+			{ title: "ID", field: "id", sorter: "number" },
+			{ title: "Name", field: "name", sorter: "string" },
+			{ title: "Age", field: "age", sorter: "number" },
+			{ title: "Gender", field: "gender", sorter: "string" },
+			{ 
+				title: "Acciones", 
+				field: "actions", 
+				formatter: "html",
+				headerSort: false,
+				hozAlign: "center",
+				cellClick: function(e, cell) {
+					const row = cell.getRow();
+					const target = e.target;
+					
+					// Verificar qué icono se clickeó
+					if (target.closest('.lucide-diamond-plus')) {
+						console.log("Agregar diamante - fila:", row.getData());
+						// Lógica para agregar
+					} else if (target.closest('.lucide-list-check')) {
+						console.log("Lista/verificar - fila:", row.getData());
+						// Lógica para listar/verificar
+					} else if (target.closest('.lucide-user-round-pen')) {
+						console.log("Editar usuario - fila:", row.getData());
+						// Lógica para editar
+					} else if (target.closest('.lucide-x-circle')) {
+						console.log("Cancelar fila:", row.getData());
+						// Lógica para cancelar
+					}
+				}
+			},
+		];
+
+      const table = new Tabulator("#test-table", {
+        data: testData,
+        columns: columns,
+        layout: "fitColumns",
+        pagination: "local",
+        paginationSize: 15,
+        paginationSizeSelector: [5, 10, 15, 20, 50],
+
+        // Focusable
+        rowFormatter: function(row){
+          const el = row.getElement();
+          el.setAttribute("tabindex", "0");
+          el.setAttribute("role", "row");
+        },
+        rowClick: function(e, row){
+          row.getElement().focus();
+        },
+      });
+
+	  table.on("renderComplete", function(){
+			lucide.createIcons();
+		});
+
+      // Navegación con ↑ ↓
+      document.addEventListener("keydown", e => {
+        if (["ArrowUp", "ArrowDown"].includes(e.key)) {
+          const focused = document.activeElement;
+          if (focused?.classList.contains("tabulator-row")) {
+            e.preventDefault();
+            const next = e.key === "ArrowDown"
+              ? focused.nextElementSibling
+              : focused.previousElementSibling;
+            if (next && next.classList.contains("tabulator-row")) next.focus();
+          }
+        }
+      });
+    });
+  </script>
+</body>
+</html>

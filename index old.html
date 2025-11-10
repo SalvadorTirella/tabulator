@@ -1,0 +1,78 @@
+<!doctype html>
+<html>
+<head>
+	<meta charset="UTF-8" />
+	<title>Tabulator Test</title>
+	<link rel="stylesheet" href="../../dist/css/tabulator.min.css" />
+	<script src="../../dist/js/tabulator.js"></script>
+	<style>
+	body {
+		padding: 20px;
+		font-family: Arial, sans-serif;
+	}
+	#test-table {
+		width: 100%;
+		height: 400px;
+		margin-bottom: 20px;
+	}
+	</style>
+</head>
+<body>
+  <h1>Tabulator — Original Theme KPMG</h1>
+  <div id="test-table"></div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const testData = [];
+      for (let i = 1; i <= 30; i++) {
+        testData.push({
+          id: i,
+          name: "User " + i,
+          age: Math.floor(Math.random() * 40) + 20,
+          gender: i % 2 === 0 ? "Male" : "Female",
+        });
+      }
+
+      const columns = [
+        { title: "ID", field: "id", sorter: "number" },
+        { title: "Name", field: "name", sorter: "string" },
+        { title: "Age", field: "age", sorter: "number" },
+        { title: "Gender", field: "gender", sorter: "string" },
+      ];
+
+      const table = new Tabulator("#test-table", {
+        data: testData,
+        columns: columns,
+        layout: "fitColumns",
+        pagination: "local",
+        paginationSize: 20,
+        paginationSizeSelector: [5, 10, 15, 20],
+
+        // Focusable
+        rowFormatter: function(row){
+          const el = row.getElement();
+          el.setAttribute("tabindex", "0");
+          el.setAttribute("role", "row");
+        },
+        rowClick: function(e, row){
+          row.getElement().focus();
+        },
+      });
+
+      // Navegación con ↑ ↓
+      document.addEventListener("keydown", e => {
+        if (["ArrowUp", "ArrowDown"].includes(e.key)) {
+          const focused = document.activeElement;
+          if (focused?.classList.contains("tabulator-row")) {
+            e.preventDefault();
+            const next = e.key === "ArrowDown"
+              ? focused.nextElementSibling
+              : focused.previousElementSibling;
+            if (next && next.classList.contains("tabulator-row")) next.focus();
+          }
+        }
+      });
+    });
+  </script>
+</body>
+</html>
